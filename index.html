@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CPTI五维人格解析</title>
+  <meta name="description" content="30道题，解锁你的性格密码。5大维度深度解析你的性格特质。">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+    
+    .page { display: none; min-height: 100vh; }
+    .page.active { display: flex; flex-direction: column; }
+
+    /* ===== 首页 ===== */
+    #page-index {
+      background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+      align-items: center;
+      padding: 60px 24px 40px;
+      text-align: center;
+    }
+    .hero { margin-bottom: 40px; }
+    .logo-text { font-size: 28px; font-weight: bold; color: #fff; display: block; }
+    .logo-sub { font-size: 14px; color: rgba(255,255,255,0.8); display: block; margin-top: 8px; }
+    .desc { font-size: 14px; color: rgba(255,255,255,0.9); line-height: 1.8; margin-top: 16px; }
+    
+    .features { width: 100%; margin-bottom: 40px; }
+    .feature-item {
+      display: flex; align-items: center;
+      background: rgba(255,255,255,0.15); border-radius: 12px;
+      padding: 16px 20px; margin-bottom: 12px;
+    }
+    .feature-icon { font-size: 20px; margin-right: 12px; }
+    .feature-text { font-size: 14px; color: #fff; }
+    
+    .start-btn {
+      width: 100%; background: #fff; color: #764ba2;
+      font-size: 17px; font-weight: bold; border-radius: 30px;
+      padding: 16px 0; border: none; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      transition: transform 0.2s;
+    }
+    .start-btn:active { transform: scale(0.97); }
+    .time-hint { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 12px; display: block; }
+    
+    .disclaimer { margin-top: auto; padding: 16px; }
+    .disclaimer-text { font-size: 10px; color: rgba(255,255,255,0.5); }
+
+    /* ===== 答题页 ===== */
+    #page-question {
+      background: #f5f5f5;
+      padding: 20px 24px;
+    }
+    .progress-bar { height: 4px; background: #e0e0e0; border-radius: 2px; margin-bottom: 8px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 2px; transition: width 0.3s ease; }
+    .progress-text { font-size: 12px; color: #999; text-align: center; margin-bottom: 40px; display: block; }
+    
+    .question-card {
+      background: #fff; border-radius: 16px; padding: 40px 24px;
+      margin-bottom: 40px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-align: center;
+    }
+    .question-title { font-size: 18px; color: #333; line-height: 1.7; font-weight: 500; }
+    
+    .options { display: flex; flex-direction: column; gap: 16px; }
+    .option-btn {
+      padding: 20px; border-radius: 14px; text-align: center;
+      border: none; cursor: pointer; transition: transform 0.15s;
+      font-size: 16px; font-weight: 500; color: #fff;
+    }
+    .option-btn:active { transform: scale(0.97); }
+    .option-agree { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .option-sometimes { background: linear-gradient(135deg, #f6d365, #fda085); }
+    .option-disagree { background: linear-gradient(135deg, #89f7fe, #66a6ff); }
+
+    /* ===== 结果页 ===== */
+    #page-result {
+      background: #f5f5f5;
+      padding: 20px 20px 40px;
+    }
+    .result-header { text-align: center; margin-bottom: 24px; }
+    .result-title { font-size: 14px; color: #999; display: block; margin-bottom: 16px; }
+    .type-badge {
+      width: 64px; height: 64px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-bottom: 8px;
+    }
+    .type-badge.type-C { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .type-badge.type-G { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+    .type-badge.type-L { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+    .type-badge.type-S { background: linear-gradient(135deg, #fa709a, #fee140); }
+    .type-badge.type-T { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+    .type-letter { font-size: 28px; font-weight: bold; color: #fff; }
+    .type-name { font-size: 16px; font-weight: 600; color: #333; display: block; margin-top: 4px; }
+
+    .card {
+      background: #fff; border-radius: 14px; padding: 20px;
+      margin-bottom: 16px; box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+    }
+    .card-title { font-size: 15px; font-weight: 600; color: #333; margin-bottom: 14px; display: block; }
+
+    .trait-item { display: flex; align-items: flex-start; margin-bottom: 8px; }
+    .trait-dot { color: #667eea; margin-right: 8px; font-weight: bold; font-size: 14px; }
+    .trait-text { font-size: 13px; color: #555; line-height: 1.6; }
+
+    .advice-box { background: #f8f7ff; border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+    .advice-label { font-size: 12px; font-weight: 600; color: #667eea; display: block; margin-bottom: 6px; }
+    .advice-text { font-size: 12px; color: #666; line-height: 1.7; }
+
+    .dim-item { display: flex; align-items: center; margin-bottom: 12px; }
+    .dim-item:last-child { margin-bottom: 0; }
+    .dim-label { width: 70px; font-size: 12px; color: #666; flex-shrink: 0; }
+    .dim-bar-bg { flex: 1; height: 8px; background: #f0f0f0; border-radius: 4px; margin: 0 10px; overflow: hidden; }
+    .dim-bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+    .dim-value { width: 30px; font-size: 12px; color: #999; text-align: right; flex-shrink: 0; }
+
+    .cpid-box {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 10px; padding: 14px; text-align: center; margin: 10px 0;
+    }
+    .cpid-text { font-size: 22px; font-weight: bold; color: #fff; letter-spacing: 4px; }
+    .cpid-hint { font-size: 11px; color: #999; display: block; margin-top: 6px; }
+
+    .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .action-btn {
+      text-align: center; padding: 14px; border-radius: 30px;
+      font-size: 14px; font-weight: 500; border: none; cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .action-btn:active { transform: scale(0.97); }
+    .btn-copy { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+    .btn-restart { background: #fff; color: #667eea; border: 1px solid #667eea; }
+    .btn-share { background: #07C160; color: #fff; }
+
+    .result-disclaimer { text-align: center; margin-top: 16px; }
+    .result-disclaimer-text { font-size: 10px; color: #ccc; }
+  </style>
+</head>
+<body>
+
+<!-- 首页 -->
+<div id="page-index" class="page active">
+  <div class="hero">
+    <span class="logo-text">CPTI五维人格解析</span>
+    <span class="logo-sub">30道题，解锁你的性格密码</span>
+    <p class="desc">5大维度 · 深度解析你的性格特质<br>完成测试，了解真实的自己</p>
+  </div>
+  <div class="features">
+    <div class="feature-item"><span class="feature-icon">🎯</span><span class="feature-text">5 大维度精准分析</span></div>
+    <div class="feature-item"><span class="feature-icon">💑</span><span class="feature-text">30 道性格测试题</span></div>
+    <div class="feature-item"><span class="feature-icon">🔗</span><span class="feature-text">生成专属解析码</span></div>
+  </div>
+  <button class="start-btn" onclick="startTest()">开始测试</button>
+  <span class="time-hint">⏱ 约 2 分钟完成</span>
+  <div class="disclaimer"><span class="disclaimer-text">本测试仅供娱乐，非科学依据</span></div>
+</div>
+
+<!-- 答题页 -->
+<div id="page-question" class="page">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-text" id="progressText">1 / 30</span>
+  <div class="question-card">
+    <div class="question-title" id="questionTitle"></div>
+  </div>
+  <div class="options">
+    <button class="option-btn option-agree" onclick="answer('agree')">认同</button>
+    <button class="option-btn option-sometimes" onclick="answer('sometimes')">有时候</button>
+    <button class="option-btn option-disagree" onclick="answer('disagree')">不认同</button>
+  </div>
+</div>
+
+<!-- 结果页 -->
+<div id="page-result" class="page">
+  <div class="result-header">
+    <span class="result-title">你的关系性格</span>
+    <div class="type-badge" id="typeBadge"><span class="type-letter" id="typeLetter"></span></div>
+    <span class="type-name" id="typeName"></span>
+  </div>
+
+  <div class="card" id="detailCard">
+    <span class="card-title" id="detailTitle"></span>
+    <div id="detailTraits"></div>
+    <div class="advice-box">
+      <span class="advice-label">💡 关系建议</span>
+      <span class="advice-text" id="adviceText"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="card-title">五维分数</span>
+    <div id="dimBars"></div>
+  </div>
+
+  <div class="card" style="text-align:center;">
+    <span class="card-title">你的解析码</span>
+    <div class="cpid-box"><span class="cpid-text" id="cpIdText"></span></div>
+    <span class="cpid-hint">发给 TA 输入解析码，查看你们的关系</span>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn btn-copy" onclick="copyCpId()">复制解析码</button>
+    <button class="action-btn btn-share" onclick="shareResult()">分享结果</button>
+    <button class="action-btn btn-restart" onclick="restart()">重新测试</button>
+  </div>
+
+  <div class="result-disclaimer">
+    <span class="result-disclaimer-text">本测试仅供娱乐，非科学依据，不代表现实关系评价。</span>
+  </div>
+</div>
+
+<script>
+// ===== 数据 =====
+const QUESTIONS = [
+  { id:1, title:"聚餐时你通常是主动定地方的人", type:"normal", target:"C" },
+  { id:2, title:"朋友难过时你更想陪着而不是讲道理", type:"normal", target:"G" },
+  { id:3, title:"做选择前你习惯先权衡利弊", type:"normal", target:"L" },
+  { id:4, title:"陌生场合你也能很快和人聊开", type:"normal", target:"S" },
+  { id:5, title:"遇到不合理规则你会想绕开或质疑", type:"normal", target:"T" },
+  { id:6, title:"出行计划你更愿意自己安排不放心别人", type:"normal", target:"C" },
+  { id:7, title:"朋友随口提的小事你会记在心上", type:"normal", target:"G" },
+  { id:8, title:"争执时你能保持冷静不被情绪带偏", type:"normal", target:"L" },
+  { id:9, title:"认识新朋友对你来说是开心不是负担", type:"normal", target:"S" },
+  { id:10, title:"别人说不行的事你反而更想试试", type:"normal", target:"T" },
+  { id:11, title:"讨论问题时你容易主导话题走向", type:"normal", target:"C" },
+  { id:12, title:"发现朋友情绪不对你会主动关心", type:"normal", target:"G" },
+  { id:13, title:"争论时你更在意对错而非气氛", type:"normal", target:"L" },
+  { id:14, title:"周末有人约你出门你大多不会拒绝", type:"normal", target:"S" },
+  { id:15, title:"发现安排不合理你会直接提出想法", type:"normal", target:"T" },
+  { id:16, title:"你认定的想法很难被别人说服", type:"normal", target:"C" },
+  { id:17, title:"偶尔主动给朋友发消息关心很自然", type:"normal", target:"G" },
+  { id:18, title:"看到触动的内容容易被情绪影响", type:"normal", target:"G" },
+  { id:19, title:"你的朋友圈子类型很多、范围较广", type:"normal", target:"S" },
+  { id:20, title:"你觉得规则可以灵活变通不必死守", type:"normal", target:"T" },
+  { id:21, title:"你更喜欢跟着别人安排走而不是带队", type:"reverse", target:"C" },
+  { id:22, title:"你觉得朋友不用太黏，保持距离更舒服", type:"reverse", target:"G" },
+  { id:23, title:"你常会相信说不出理由的直觉", type:"reverse", target:"L" },
+  { id:24, title:"社交之后你需要独处时间恢复状态", type:"reverse", target:"S" },
+  { id:25, title:"你喜欢按规矩来，不喜欢模糊地带", type:"reverse", target:"T" },
+  { id:26, title:"意见不同时你倾向妥协避免吵架", type:"reverse", target:"C" },
+  { id:27, title:"处理感情问题你更习惯就事论事", type:"reverse", target:"G" },
+  { id:28, title:"你很少因为冲动做出后悔的决定", type:"normal", target:"L" },
+  { id:29, title:"你更喜欢小圈子深聊而非大场面聚会", type:"reverse", target:"S" },
+  { id:30, title:"做新事情前你会先弄清流程和规则", type:"reverse", target:"T" }
+];
+
+const DIM_MAP = { C:'掌控型', G:'感温型', L:'理智型', S:'社交型', T:'自由型' };
+const DIM_COLORS = {
+  C:'linear-gradient(90deg,#f093fb,#f5576c)',
+  G:'linear-gradient(90deg,#4facfe,#00f2fe)',
+  L:'linear-gradient(90deg,#43e97b,#38f9d7)',
+  S:'linear-gradient(90deg,#fa709a,#fee140)',
+  T:'linear-gradient(90deg,#a18cd1,#fbc2eb)'
+};
+
+const TYPE_DETAIL = {
+  C: {
+    title:'掌控型 · 关系中的领航者',
+    traits:['习惯主导关系走向','有强烈的责任感和保护欲','决策果断，喜欢掌控节奏','对在意的人非常上心'],
+    advice:'你在关系中是天生的引领者，喜欢为双方规划方向。注意偶尔放慢脚步，倾听对方的想法，让关系更有呼吸感。'
+  },
+  G: {
+    title:'感温型 · 关系中的暖心人',
+    traits:['敏锐感知对方的情绪变化','善于用行动表达关心','重视情感连接和安全感','愿意为关系付出和妥协'],
+    advice:'你是关系中的温度调节器，总能给出恰到好处的温暖。记得也要关注自己的感受，适时表达需求，别总是默默承担。'
+  },
+  L: {
+    title:'理智型 · 关系中的清醒者',
+    traits:['面对问题冷静分析','不容易被情绪左右','重视沟通的逻辑和效率','用理性守护关系的稳定'],
+    advice:'你在关系中保持清醒的头脑，能在关键时刻做出明智判断。偶尔试着放下理性，用直觉和感性去感受对方，关系会更丰富。'
+  },
+  S: {
+    title:'社交型 · 关系中的连接者',
+    traits:['善于营造轻松愉快的氛围','朋友圈广，人缘好','喜欢和伴侣一起社交探索','用幽默和热情维系关系'],
+    advice:'你是关系中的开心果和社交达人，总能让对方的世界更热闹。记得留出二人独处的安静时光，深度连接同样重要。'
+  },
+  T: {
+    title:'自由型 · 关系中的独立者',
+    traits:['重视个人空间和独立性','不依赖他人也能过得好','追求真实不做作的关系','给对方足够自由和信任'],
+    advice:'你在关系中保持独立和自由，不会过度黏人。适当展现柔软的一面，让对方感受到被需要，关系会更亲密。'
+  }
+};
+
+// ===== 计分逻辑 =====
+function calcScore(q, val, score) {
+  const t = q.target;
+  if (q.type === 'normal') {
+    if (val === 'agree') score[t] += 3;
+    else if (val === 'sometimes') score[t] += 1;
+    else score[t] -= 2;
+  } else {
+    if (val === 'agree') score[t] -= 2;
+    else if (val === 'sometimes') score[t] -= 1;
+    else score[t] += 3;
+  }
+}
+
+function normalize(score) {
+  const arr = [score.C, score.G, score.L, score.S, score.T];
+  const min = Math.min(...arr), max = Math.max(...arr);
+  const res = {};
+  for (let k in score) {
+    res[k] = max === min ? 50 : Math.round(((score[k] - min) / (max - min)) * 100);
+  }
+  return res;
+}
+
+function getMainType(norm) {
+  let maxVal = -1, mainKey = 'C';
+  for (let k of ['C','G','L','S','T']) {
+    if (norm[k] > maxVal) { maxVal = norm[k]; mainKey = k; }
+  }
+  return mainKey;
+}
+
+function genId() {
+  const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ123456789';
+  let r = '';
+  for (let i = 0; i < 7; i++) r += c[Math.floor(Math.random() * c.length)];
+  return r;
+}
+
+// ===== 页面切换 =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ===== 状态 =====
+let current = 0;
+let score = { C:0, G:0, L:0, S:0, T:0 };
+let resultData = null;
+
+function startTest() {
+  current = 0;
+  score = { C:0, G:0, L:0, S:0, T:0 };
+  showQuestion();
+  showPage('page-question');
+}
+
+function showQuestion() {
+  const q = QUESTIONS[current];
+  document.getElementById('questionTitle').textContent = q.title;
+  document.getElementById('progressFill').style.width = ((current + 1) / QUESTIONS.length * 100) + '%';
+  document.getElementById('progressText').textContent = (current + 1) + ' / ' + QUESTIONS.length;
+}
+
+function answer(val) {
+  calcScore(QUESTIONS[current], val, score);
+  current++;
+  if (current >= QUESTIONS.length) {
+    showResult();
+  } else {
+    showQuestion();
+  }
+}
+
+function showResult() {
+  const norm = normalize(score);
+  const mainType = getMainType(norm);
+  const cpId = genId();
+  const detail = TYPE_DETAIL[mainType];
+
+  resultData = { norm, mainType, cpId };
+
+  // 类型标识
+  document.getElementById('typeBadge').className = 'type-badge type-' + mainType;
+  document.getElementById('typeLetter').textContent = mainType;
+  document.getElementById('typeName').textContent = DIM_MAP[mainType];
+
+  // 性格详解
+  document.getElementById('detailTitle').textContent = detail.title;
+  document.getElementById('adviceText').textContent = detail.advice;
+  const traitsDiv = document.getElementById('detailTraits');
+  traitsDiv.innerHTML = detail.traits.map(t =>
+    '<div class="trait-item"><span class="trait-dot">·</span><span class="trait-text">' + t + '</span></div>'
+  ).join('');
+
+  // 维度条
+  const dimBars = document.getElementById('dimBars');
+  dimBars.innerHTML = ['C','G','L','S','T'].map(k =>
+    '<div class="dim-item">' +
+      '<span class="dim-label">' + k + ' · ' + DIM_MAP[k] + '</span>' +
+      '<div class="dim-bar-bg"><div class="dim-bar-fill" style="width:' + norm[k] + '%;background:' + DIM_COLORS[k] + ';"></div></div>' +
+      '<span class="dim-value">' + norm[k] + '</span>' +
+    '</div>'
+  ).join('');
+
+  // 解析码
+  document.getElementById('cpIdText').textContent = cpId;
+
+  showPage('page-result');
+}
+
+function copyCpId() {
+  const cpId = resultData.cpId;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(cpId).then(() => alert('已复制解析码：' + cpId));
+  } else {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = cpId;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('已复制解析码：' + cpId);
+  }
+}
+
+function shareResult() {
+  const text = '我在 CPTI五维人格解析 中测出了「' + DIM_MAP[resultData.mainType] + '」型！我的解析码是 ' + resultData.cpId + '，快去测测看你们有多合拍！';
+  if (navigator.share) {
+    navigator.share({ title: 'CPTI五维人格解析', text: text, url: location.href });
+  } else {
+    navigator.clipboard.writeText(text).then(() => alert('已复制分享文案'));
+  }
+}
+
+function restart() {
+  showPage('page-index');
+}
+</script>
+</body>
+</html>
